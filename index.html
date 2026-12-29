@@ -1099,6 +1099,10 @@
         badge.textContent = text;
         badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full border flex-shrink-0 ' + colorClass;
       }
+      const badgeMobile = document.getElementById('statusBadgeMobile');
+      if (badgeMobile) {
+        badgeMobile.textContent = text;
+      }
     };
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -1291,7 +1295,7 @@
       setStatus('Menyimpan data & PDF...', 'bg-sky-50 text-sky-700 border-sky-200');
       pdfBox.classList.add('hidden');
 
-      const API_URL = 'https://script.google.com/macros/s/AKfycbyaU-3Uxuq7QJtK1uJJT9lk0PimRqOKSislFELBq6t7QR92ZAmyTaxiZVlyAL02CN63/exec';
+      const API_URL = getApiUrl();
 
       fetch(API_URL, {
         method: 'POST',
@@ -1454,7 +1458,7 @@
       });
 
       const payload = { action: 'invoice', namaPj, noWa, periodeLayanan, biayaAdmin, metodePembayaran, status, items };
-      const API_URL = 'https://script.google.com/macros/s/AKfycbzUpsj94FK9MHbrhec2yIzs09bkx4cYOOEIGYx3CblxOnir40KmtzrmpK7jtgWN1z4M/exec';
+      const API_URL = getApiUrl();
 
       btn.disabled = true;
       btn.textContent = 'Membuat PDF Invoice...';
@@ -1520,7 +1524,7 @@ Terimakasih sebelumnya ${namaPj}🙏`;
     let filterTanggalDipilih = null;
 
     function getApiUrl() {
-      return 'https://script.google.com/macros/s/AKfycbyRNjbogcTcq0PaEVkApRX-4Q9EuZsDQjUqQiwavszfe1X-qvxYLwePQnDDNpuOPPRm/exec';
+      return 'https://script.google.com/macros/s/AKfycbyGVqLKCeLAg-WS5MRYngtDuVSCEX5ZtcpRbTjHyLOCnqRqM4S_-BAcxcnwhPtnbJ48/exec';
     }
 
     function muatDataPasien() {
