@@ -138,8 +138,20 @@
       background: #FFFFFF;
       box-shadow: 0 0 0 3px rgba(0, 180, 240, 0.15);
     }
+    /* Sticky column untuk tabel matriks absensi keperawatan */
+    .att-sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+      background: #FFFFFF;
+      box-shadow: 2px 0 6px -2px rgba(11, 37, 69, 0.08);
+    }
+    thead .att-sticky-col {
+      z-index: 20;
+      background: #0B2545;
+    }
     @media print {
-- {
+      * {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
@@ -199,6 +211,9 @@
           <button type="button" id="navHomeVisit" onclick="switchPage('homevisit')" class="w-full text-left px-3.5 py-2.5 rounded-2xl text-sm flex items-center gap-3 nav-idle transition">
             <i data-lucide="stethoscope" class="w-4 h-4"></i> Home Visit
           </button>
+          <button type="button" id="navKeperawatan" onclick="switchPage('keperawatan')" class="w-full text-left px-3.5 py-2.5 rounded-2xl text-sm flex items-center gap-3 nav-idle transition">
+            <i data-lucide="user-round-check" class="w-4 h-4"></i> Keperawatan
+          </button>
         </nav>
       </div>
 
@@ -221,7 +236,7 @@
             <i data-lucide="layout-dashboard" class="w-6 h-6 text-[#00A3E0]"></i>
           </div>
           <h2 class="text-base font-extrabold text-[#0B2545]">Belum ada konten di Dashboard</h2>
-          <p class="text-xs text-slate-500 max-w-md mx-auto">Silakan buka menu <b>Home Visit</b> di samping untuk mengelola Pasien, Jadwal, Asesmen, dan Invoice.</p>
+          <p class="text-xs text-slate-500 max-w-md mx-auto">Silakan buka menu <b>Home Visit</b> di samping untuk mengelola Pasien, Jadwal, Asesmen, dan Invoice, atau menu <b>Keperawatan</b> untuk Absensi &amp; Data Perawat.</p>
         </div>
       </div>
 
@@ -310,6 +325,80 @@
             </div>
           </div>
         </section>
+      </div>
+
+      <!-- ============================================= -->
+      <!-- HALAMAN: BAGIAN KEPERAWATAN (PERAWAT & ABSENSI) -->
+      <!-- ============================================= -->
+      <div id="pageKeperawatan" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0B2545] tracking-tight">Bagian Keperawatan</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Kelola data perawat/caregiver dan matriks absensi harian.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="muatDataKeperawatan()" class="bg-white hover:bg-slate-50 border border-slate-200 text-[#0B2545] px-3.5 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh
+            </button>
+            <button type="button" onclick="bukaModalPerawat()" class="bg-[#00B4F0] hover:bg-sky-500 text-white px-4 py-2.5 rounded-2xl text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
+              <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Perawat
+            </button>
+          </div>
+        </div>
+
+        <!-- TOOLBAR FILTER BULAN & LEGENDA -->
+        <section class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="gantiBulanAbsensi(-1)" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-[#0B2545]">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <div class="flex items-center gap-2">
+              <select id="attBulan" onchange="ubahPeriodeAbsensi()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold text-[#0B2545] focus:outline-none focus:ring-2 focus:ring-sky-400">
+                <option value="0">Januari</option>
+                <option value="1">Februari</option>
+                <option value="2">Maret</option>
+                <option value="3">April</option>
+                <option value="4">Mei</option>
+                <option value="5">Juni</option>
+                <option value="6">Juli</option>
+                <option value="7">Agustus</option>
+                <option value="8">September</option>
+                <option value="9">Oktober</option>
+                <option value="10">November</option>
+                <option value="11">Desember</option>
+              </select>
+              <input type="number" id="attTahun" onchange="ubahPeriodeAbsensi()" class="w-24 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold text-[#0B2545] focus:outline-none focus:ring-2 focus:ring-sky-400" />
+            </div>
+            <button type="button" onclick="gantiBulanAbsensi(1)" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-[#0B2545]">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">H : Hadir</span>
+            <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-700">I : Izin</span>
+            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-700">S : Sakit</span>
+            <span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">L : Libur</span>
+            <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">A : Alpha</span>
+          </div>
+        </section>
+
+        <!-- TABEL MATRIKS ABSENSI (TANPA KOLOM TOTAL PERIODE) -->
+        <section class="glass-card rounded-3xl overflow-hidden">
+          <div id="attLoading" class="hidden py-10 text-center text-xs font-semibold text-slate-500">
+            Memuat data perawat &amp; log absensi...
+          </div>
+          <div id="attTableWrapper" class="overflow-x-auto">
+            <table class="w-full border-collapse text-xs">
+              <thead id="attThead"></thead>
+              <tbody id="attTbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+        <p class="text-[11px] text-slate-500 flex items-center gap-1.5">
+          <i data-lucide="info" class="w-3.5 h-3.5 text-[#00A3E0]"></i>
+          Klik kotak tanggal pada baris perawat untuk mengisi atau mengubah status absensi &amp; catatan.
+        </p>
       </div>
 
       <!-- CONTAINER SUB-HALAMAN (Asesmen, Invoice, Pasien, Jadwal) -->
@@ -1018,6 +1107,94 @@
 
   </div>
 
+  <!-- MODAL TAMBAH / EDIT PERAWAT (BAGIAN KEPERAWATAN) -->
+  <div id="modalPerawat" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 sm:p-6">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+        <h3 id="modalPerawatTitle" class="text-sm font-extrabold text-[#0B2545] uppercase">Tambah Perawat / Caregiver</h3>
+        <button type="button" onclick="tutupModalPerawat()" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap <span class="text-rose-500">*</span></label>
+          <input type="text" id="prwNama" placeholder="Contoh: Ns. Sinta Maharani" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Jabatan</label>
+          <select id="prwJabatan" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-400">
+            <option value="Perawat">Perawat</option>
+            <option value="Caregiver">Caregiver</option>
+            <option value="Home Visit">Home Visit</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+          <select id="prwStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-400">
+            <option value="Aktif">Aktif</option>
+            <option value="Nonaktif">Nonaktif</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Pasien yang Ditangani (Opsional)</label>
+          <select id="prwPasien" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-400">
+            <option value="">-- Tidak terikat 1 pasien --</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Mulai</label>
+          <input type="date" id="prwTglMulai" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">No. WhatsApp</label>
+          <input type="text" id="prwNoWa" placeholder="Contoh: 081234567890" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400" />
+        </div>
+      </div>
+      <div class="mt-5 flex items-center justify-between gap-2.5">
+        <button type="button" id="btnHapusPerawat" onclick="hapusPerawat()" class="hidden bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="tutupModalPerawat()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+          <button type="button" id="btnSimpanPerawat" onclick="simpanPerawat()" class="bg-[#00B4F0] hover:bg-sky-500 text-white px-5 py-2 rounded-xl text-xs font-bold shadow-sm">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ABSENSI HARIAN PER SEL -->
+  <div id="modalAbsensi" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-5">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-3">
+        <div>
+          <h3 id="modalAttTitle" class="text-sm font-extrabold text-[#0B2545]">Input Absensi</h3>
+          <p id="modalAttSubtitle" class="text-[11px] text-slate-500"></p>
+        </div>
+        <button type="button" onclick="tutupModalAbsensi()" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Pilih Status</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="pilihStatusAbsensi('H')" id="btnAttH" class="att-opt py-2 rounded-xl border border-slate-200 text-xs font-bold hover:border-emerald-400">H • Hadir</button>
+            <button type="button" onclick="pilihStatusAbsensi('I')" id="btnAttI" class="att-opt py-2 rounded-xl border border-slate-200 text-xs font-bold hover:border-sky-400">I • Izin</button>
+            <button type="button" onclick="pilihStatusAbsensi('S')" id="btnAttS" class="att-opt py-2 rounded-xl border border-slate-200 text-xs font-bold hover:border-amber-400">S • Sakit</button>
+            <button type="button" onclick="pilihStatusAbsensi('L')" id="btnAttL" class="att-opt py-2 rounded-xl border border-slate-200 text-xs font-bold hover:border-slate-400">L • Libur</button>
+            <button type="button" onclick="pilihStatusAbsensi('A')" id="btnAttA" class="att-opt py-2 rounded-xl border border-slate-200 text-xs font-bold hover:border-rose-400">A • Alpha</button>
+            <button type="button" onclick="pilihStatusAbsensi('')" id="btnAttEmpty" class="att-opt py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-500 hover:bg-slate-50">Kosong</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan (Opsional)</label>
+          <input type="text" id="attCatatan" placeholder="Contoh: Shift pagi / Izin keluarga" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-sky-400" />
+        </div>
+      </div>
+      <div class="mt-4 flex justify-end gap-2">
+        <button type="button" onclick="tutupModalAbsensi()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+        <button type="button" id="btnSimpanAtt" onclick="simpanAbsensiSel()" class="bg-[#00B4F0] hover:bg-sky-500 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm">Simpan</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL TAMBAH / EDIT / HAPUS PASIEN -->
   <div id="modalPasien" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 sm:p-6">
@@ -1116,6 +1293,10 @@
           labelPerawat.textContent = namaPerawatInput.value.trim() || 'Petugas CAPTEN CARE';
         });
       }
+
+      const now = new Date();
+      if (document.getElementById('attBulan')) document.getElementById('attBulan').value = String(now.getMonth());
+      if (document.getElementById('attTahun')) document.getElementById('attTahun').value = String(now.getFullYear());
 
       setupSignatureCanvas('sigPetugas');
       setupSignatureCanvas('sigPasien');
@@ -1357,11 +1538,13 @@
         visit: document.getElementById('pageVisit'),
         invoice: document.getElementById('pageInvoice'),
         pasien: document.getElementById('pagePasien'),
-        jadwal: document.getElementById('pageJadwal')
+        jadwal: document.getElementById('pageJadwal'),
+        keperawatan: document.getElementById('pageKeperawatan')
       };
       const navs = {
         dashboard: document.getElementById('navDashboard'),
-        homevisit: document.getElementById('navHomeVisit')
+        homevisit: document.getElementById('navHomeVisit'),
+        keperawatan: document.getElementById('navKeperawatan')
       };
       const titles = {
         dashboard: 'Dashboard',
@@ -1369,7 +1552,8 @@
         visit: 'Form Asesmen Visit',
         invoice: 'Buat Invoice',
         pasien: 'Data Pasien',
-        jadwal: 'Jadwal Home Visit'
+        jadwal: 'Jadwal Home Visit',
+        keperawatan: 'Bagian Keperawatan'
       };
 
       Object.keys(pages).forEach(k => {
@@ -1387,6 +1571,11 @@
           ? 'w-full text-left px-3.5 py-2.5 rounded-2xl text-sm flex items-center gap-3 nav-active transition'
           : 'w-full text-left px-3.5 py-2.5 rounded-2xl text-sm flex items-center gap-3 nav-idle transition';
       }
+      if (navs.keperawatan) {
+        navs.keperawatan.className = page === 'keperawatan'
+          ? 'w-full text-left px-3.5 py-2.5 rounded-2xl text-sm flex items-center gap-3 nav-active transition'
+          : 'w-full text-left px-3.5 py-2.5 rounded-2xl text-sm flex items-center gap-3 nav-idle transition';
+      }
 
       const titleEl = document.getElementById('topBarTitle');
       if (titleEl) titleEl.textContent = titles[page] || 'CAPTEN CARE';
@@ -1396,6 +1585,7 @@
       }
       if (page === 'pasien' || page === 'homevisit' || page === 'visit') muatDataPasien();
       if (page === 'jadwal' || page === 'homevisit') muatDataJadwal();
+      if (page === 'keperawatan') muatDataKeperawatan();
 
       if (window.lucide) lucide.createIcons();
 
@@ -1524,7 +1714,7 @@ Terimakasih sebelumnya ${namaPj}🙏`;
     let filterTanggalDipilih = null;
 
     function getApiUrl() {
-      return 'https://script.google.com/macros/s/AKfycbyGVqLKCeLAg-WS5MRYngtDuVSCEX5ZtcpRbTjHyLOCnqRqM4S_-BAcxcnwhPtnbJ48/exec';
+      return 'https://script.google.com/macros/s/AKfycbwPG2aBG_oXWoDwOtFPs_-r3cnk4c1FeTGEmYn1voAe3HNmVdW_QvP6lCGCwLHm2W2T/exec';
     }
 
     function muatDataPasien() {
@@ -1803,6 +1993,14 @@ Terimakasih sebelumnya ${namaPj}🙏`;
         selectAsesmen.innerHTML = '<option value="">-- Ketik manual / Pasien Baru --</option>' +
           dataPasienList.map(p => `<option value="${p.idPasien}">${p.namaPasien} (Klien: ${p.namaKlien || '-'})</option>`).join('');
         if (cur) selectAsesmen.value = cur;
+      }
+
+      const selectPrw = document.getElementById('prwPasien');
+      if (selectPrw) {
+        const cur = selectPrw.value;
+        selectPrw.innerHTML = '<option value="">-- Tidak terikat 1 pasien --</option>' +
+          dataPasienList.map(p => `<option value="${p.idPasien}">${p.namaPasien} (Klien: ${p.namaKlien || '-'})</option>`).join('');
+        if (cur) selectPrw.value = cur;
       }
     }
 
@@ -2093,6 +2291,331 @@ Terimakasih sebelumnya ${namaPj}🙏`;
       }
 
       if (window.lucide) lucide.createIcons();
+    }
+
+    // =============================================
+    // MODUL BAGIAN KEPERAWATAN (PERAWAT & ABSENSI)
+    // =============================================
+    let dataPerawatList = [];
+    let dataAbsensiMap = {}; // key: `${idPerawat}_${tanggal}` -> { status, catatan }
+    let editPerawatId = null;
+    let activeAttTarget = { idPerawat: '', tanggal: '', status: '' };
+    let attBulanAktif = new Date().getMonth();
+    let attTahunAktif = new Date().getFullYear();
+
+    function getStatusBadgeClass(st) {
+      if (st === 'H') return 'bg-emerald-100 text-emerald-700 border-emerald-200';
+      if (st === 'I') return 'bg-sky-100 text-sky-700 border-sky-200';
+      if (st === 'S') return 'bg-amber-100 text-amber-700 border-amber-200';
+      if (st === 'L') return 'bg-slate-200 text-slate-700 border-slate-300';
+      if (st === 'A') return 'bg-rose-100 text-rose-700 border-rose-200';
+      return 'bg-white text-slate-300 border-slate-100 hover:border-[#00B4F0] hover:bg-sky-50/40';
+    }
+
+    function muatDataKeperawatan() {
+      const loading = document.getElementById('attLoading');
+      const wrap = document.getElementById('attTableWrapper');
+      if (loading) loading.classList.remove('hidden');
+      if (wrap) wrap.classList.add('opacity-40');
+
+      const mm = String(attBulanAktif + 1).padStart(2, '0');
+      const daysInMonth = new Date(attTahunAktif, attBulanAktif + 1, 0).getDate();
+      const startDate = `${attTahunAktif}-${mm}-01`;
+      const endDate = `${attTahunAktif}-${mm}-${String(daysInMonth).padStart(2, '0')}`;
+
+      const reqPatients = dataPasienList.length === 0
+        ? fetch(getApiUrl() + '?action=getPatients').then(r => r.json()).then(res => { if (res.success) { dataPasienList = res.data || []; isiDropdownPasien(); } })
+        : Promise.resolve();
+
+      const reqNurses = fetch(getApiUrl() + '?action=getNurses')
+        .then(r => r.json())
+        .then(res => { if (res.success) dataPerawatList = res.data || []; });
+
+      const reqLogs = fetch(`${getApiUrl()}?action=getAttendanceLogs&startDate=${startDate}&endDate=${endDate}`)
+        .then(r => r.json())
+        .then(res => {
+          dataAbsensiMap = {};
+          if (res.success && Array.isArray(res.data)) {
+            res.data.forEach(item => {
+              dataAbsensiMap[`${item.idPerawat}_${item.tanggal}`] = { status: item.status || '', catatan: item.catatan || '' };
+            });
+          }
+        });
+
+      Promise.all([reqPatients, reqNurses, reqLogs])
+        .then(() => {
+          renderMatriksAbsensi();
+        })
+        .catch(() => {
+          setStatus('Gagal memuat data keperawatan', 'bg-rose-50 text-rose-700 border-rose-200');
+        })
+        .finally(() => {
+          if (loading) loading.classList.add('hidden');
+          if (wrap) wrap.classList.remove('opacity-40');
+        });
+    }
+
+    function gantiBulanAbsensi(delta) {
+      attBulanAktif += delta;
+      if (attBulanAktif > 11) { attBulanAktif = 0; attTahunAktif++; }
+      if (attBulanAktif < 0) { attBulanAktif = 11; attTahunAktif--; }
+      document.getElementById('attBulan').value = String(attBulanAktif);
+      document.getElementById('attTahun').value = String(attTahunAktif);
+      muatDataKeperawatan();
+    }
+
+    function ubahPeriodeAbsensi() {
+      attBulanAktif = Number(document.getElementById('attBulan').value || 0);
+      attTahunAktif = Number(document.getElementById('attTahun').value || new Date().getFullYear());
+      muatDataKeperawatan();
+    }
+
+    function renderMatriksAbsensi() {
+      const thead = document.getElementById('attThead');
+      const tbody = document.getElementById('attTbody');
+      if (!thead || !tbody) return;
+
+      const daysInMonth = new Date(attTahunAktif, attBulanAktif + 1, 0).getDate();
+      const mm = String(attBulanAktif + 1).padStart(2, '0');
+      const todayStr = new Date().toISOString().split('T')[0];
+      const hariSingkat = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+
+      // Header (tanpa kolom TOTAL PERIODE)
+      let headHtml = `<tr class="bg-[#0B2545] text-white text-[11px]">
+        <th class="att-sticky-col text-left px-4 py-3 min-w-[200px] font-extrabold">Perawat / Caregiver</th>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dd = String(d).padStart(2, '0');
+        const tglStr = `${attTahunAktif}-${mm}-${dd}`;
+        const dayIdx = new Date(attTahunAktif, attBulanAktif, d).getDay();
+        const isToday = tglStr === todayStr;
+        const isSun = dayIdx === 0;
+        headHtml += `<th class="px-1 py-2 text-center min-w-[34px] border-l border-white/10 ${isToday ? 'bg-[#00B4F0] text-[#0B2545]' : (isSun ? 'text-rose-200' : '')}">
+          <div class="text-[9px] font-semibold opacity-80">${hariSingkat[dayIdx]}</div>
+          <div class="text-xs font-extrabold">${d}</div>
+        </th>`;
+      }
+      headHtml += `</tr>`;
+      thead.innerHTML = headHtml;
+
+      if (dataPerawatList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${daysInMonth + 1}" class="text-center py-10 text-xs text-slate-400">Belum ada data perawat. Klik <strong>+ Tambah Perawat</strong> di kanan atas untuk mulai.</td></tr>`;
+        return;
+      }
+
+      let bodyHtml = '';
+      dataPerawatList.forEach(p => {
+        bodyHtml += `<tr class="hover:bg-slate-50/70 transition">
+          <td class="att-sticky-col px-4 py-2.5 border-r border-slate-200 align-middle">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-[#0B2545] truncate">${p.nama}</div>
+                <div class="text-[10px] font-semibold text-[#00A3E0]">${p.jabatan || 'Perawat'}${p.status === 'Nonaktif' ? ' • <span class="text-rose-500">Nonaktif</span>' : ''}</div>
+                ${p.namaPasien ? `<div class="text-[10px] text-slate-500 truncate">Pasien: ${p.namaPasien}</div>` : ''}
+              </div>
+              <button type="button" onclick="bukaModalEditPerawat('${p.idPerawat}')" title="Edit perawat" class="p-1.5 rounded-lg text-slate-400 hover:text-[#00A3E0] hover:bg-sky-50 flex-shrink-0">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </td>`;
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dd = String(d).padStart(2, '0');
+          const tglStr = `${attTahunAktif}-${mm}-${dd}`;
+          const rec = dataAbsensiMap[`${p.idPerawat}_${tglStr}`] || { status: '', catatan: '' };
+          const cls = getStatusBadgeClass(rec.status);
+          const safeTitle = rec.catatan ? `title="${rec.catatan.replace(/"/g, '&quot;')}"` : '';
+          bodyHtml += `<td class="p-0.5 text-center border-l border-slate-100">
+            <button type="button" ${safeTitle} onclick="bukaModalAbsensi('${p.idPerawat}', '${tglStr}')" class="w-8 h-8 rounded-lg border text-[11px] font-extrabold transition ${cls}">
+              ${rec.status || '·'}
+            </button>
+          </td>`;
+        }
+        bodyHtml += `</tr>`;
+      });
+
+      tbody.innerHTML = bodyHtml;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function bukaModalPerawat() {
+      editPerawatId = null;
+      document.getElementById('modalPerawatTitle').textContent = 'Tambah Perawat / Caregiver';
+      document.getElementById('btnSimpanPerawat').textContent = 'Simpan';
+      document.getElementById('btnHapusPerawat').classList.add('hidden');
+      document.getElementById('prwNama').value = '';
+      document.getElementById('prwJabatan').value = 'Perawat';
+      document.getElementById('prwStatus').value = 'Aktif';
+      document.getElementById('prwPasien').value = '';
+      document.getElementById('prwTglMulai').value = new Date().toISOString().split('T')[0];
+      document.getElementById('prwNoWa').value = '';
+      isiDropdownPasien();
+      document.getElementById('modalPerawat').classList.remove('hidden');
+    }
+
+    function bukaModalEditPerawat(idPerawat) {
+      const p = dataPerawatList.find(item => item.idPerawat === idPerawat);
+      if (!p) return;
+      editPerawatId = idPerawat;
+      isiDropdownPasien();
+      document.getElementById('modalPerawatTitle').textContent = 'Edit Perawat / Caregiver';
+      document.getElementById('btnSimpanPerawat').textContent = 'Simpan Perubahan';
+      document.getElementById('btnHapusPerawat').classList.remove('hidden');
+      document.getElementById('prwNama').value = p.nama || '';
+      document.getElementById('prwJabatan').value = p.jabatan || 'Perawat';
+      document.getElementById('prwStatus').value = p.status || 'Aktif';
+      document.getElementById('prwPasien').value = p.idPasien || '';
+      document.getElementById('prwTglMulai').value = p.tglMulai || '';
+      document.getElementById('prwNoWa').value = p.noWa || '';
+      document.getElementById('modalPerawat').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function tutupModalPerawat() {
+      document.getElementById('modalPerawat').classList.add('hidden');
+      editPerawatId = null;
+    }
+
+    function simpanPerawat() {
+      const btn = document.getElementById('btnSimpanPerawat');
+      const nama = (document.getElementById('prwNama').value || '').trim();
+      if (!nama) {
+        setStatus('Nama perawat wajib diisi', 'bg-rose-50 text-rose-700 border-rose-200');
+        document.getElementById('prwNama').focus();
+        return;
+      }
+
+      const idPasien = document.getElementById('prwPasien').value || '';
+      const pasienObj = dataPasienList.find(x => x.idPasien === idPasien);
+      const isEdit = Boolean(editPerawatId);
+
+      const payload = {
+        action: isEdit ? 'updateNurse' : 'addNurse',
+        idPerawat: editPerawatId || undefined,
+        nama,
+        jabatan: document.getElementById('prwJabatan').value,
+        status: document.getElementById('prwStatus').value,
+        idPasien,
+        namaPasien: pasienObj ? pasienObj.namaPasien : '',
+        tglMulai: document.getElementById('prwTglMulai').value,
+        noWa: (document.getElementById('prwNoWa').value || '').trim()
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      fetch(getApiUrl(), {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      })
+        .then(r => r.json())
+        .then(res => {
+          if (res.success) {
+            setStatus(isEdit ? 'Data perawat diperbarui!' : 'Perawat ditambahkan!', 'bg-emerald-50 text-emerald-700 border-emerald-200');
+            tutupModalPerawat();
+            muatDataKeperawatan();
+          } else {
+            setStatus('Gagal: ' + (res.message || 'Server error'), 'bg-rose-50 text-rose-700 border-rose-200');
+          }
+        })
+        .catch(err => setStatus('Gagal koneksi: ' + err.message, 'bg-rose-50 text-rose-700 border-rose-200'))
+        .finally(() => {
+          btn.disabled = false;
+          btn.textContent = isEdit ? 'Simpan Perubahan' : 'Simpan';
+        });
+    }
+
+    function hapusPerawat() {
+      if (!editPerawatId) return;
+      const p = dataPerawatList.find(item => item.idPerawat === editPerawatId);
+      if (!confirm(`Yakin ingin menghapus data perawat "${p ? p.nama : ''}"?`)) return;
+
+      fetch(getApiUrl(), {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'deleteNurse', idPerawat: editPerawatId })
+      })
+        .then(r => r.json())
+        .then(res => {
+          if (res.success) {
+            setStatus('Data perawat dihapus!', 'bg-emerald-50 text-emerald-700 border-emerald-200');
+            tutupModalPerawat();
+            muatDataKeperawatan();
+          }
+        });
+    }
+
+    function bukaModalAbsensi(idPerawat, tanggal) {
+      const p = dataPerawatList.find(item => item.idPerawat === idPerawat);
+      const rec = dataAbsensiMap[`${idPerawat}_${tanggal}`] || { status: '', catatan: '' };
+      activeAttTarget = { idPerawat, tanggal, status: rec.status || '' };
+
+      document.getElementById('modalAttTitle').textContent = p ? p.nama : 'Input Absensi';
+      document.getElementById('modalAttSubtitle').textContent = `Tanggal: ${tanggal}`;
+      document.getElementById('attCatatan').value = rec.catatan || '';
+      pilihStatusAbsensi(rec.status || '');
+      document.getElementById('modalAbsensi').classList.remove('hidden');
+    }
+
+    function tutupModalAbsensi() {
+      document.getElementById('modalAbsensi').classList.add('hidden');
+    }
+
+    function pilihStatusAbsensi(st) {
+      activeAttTarget.status = st;
+      document.querySelectorAll('.att-opt').forEach(el => {
+        el.classList.remove('ring-2', 'ring-[#00B4F0]', 'bg-sky-50', 'text-[#0B2545]');
+      });
+      const mapId = { H: 'btnAttH', I: 'btnAttI', S: 'btnAttS', L: 'btnAttL', A: 'btnAttA', '': 'btnAttEmpty' };
+      const activeBtn = document.getElementById(mapId[st] || 'btnAttEmpty');
+      if (activeBtn) {
+        activeBtn.classList.add('ring-2', 'ring-[#00B4F0]', 'bg-sky-50', 'text-[#0B2545]');
+      }
+    }
+
+    function simpanAbsensiSel() {
+      const btn = document.getElementById('btnSimpanAtt');
+      const catatan = (document.getElementById('attCatatan').value || '').trim();
+      const payload = {
+        action: 'saveAttendance',
+        idPerawat: activeAttTarget.idPerawat,
+        tanggal: activeAttTarget.tanggal,
+        status: activeAttTarget.status,
+        catatan
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      fetch(getApiUrl(), {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      })
+        .then(r => r.json())
+        .then(res => {
+          if (res.success) {
+            const key = `${payload.idPerawat}_${payload.tanggal}`;
+            if (!payload.status && !payload.catatan) {
+              delete dataAbsensiMap[key];
+            } else {
+              dataAbsensiMap[key] = { status: payload.status, catatan: payload.catatan };
+            }
+            renderMatriksAbsensi();
+            tutupModalAbsensi();
+            setStatus('Absensi tersimpan!', 'bg-emerald-50 text-emerald-700 border-emerald-200');
+          } else {
+            setStatus('Gagal: ' + (res.message || 'Server error'), 'bg-rose-50 text-rose-700 border-rose-200');
+          }
+        })
+        .catch(err => setStatus('Gagal koneksi: ' + err.message, 'bg-rose-50 text-rose-700 border-rose-200'))
+        .finally(() => {
+          btn.disabled = false;
+          btn.textContent = 'Simpan';
+        });
     }
   </script>
 </body>
