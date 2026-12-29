@@ -1601,32 +1601,6 @@ Terimakasih sebelumnya ${namaPj}🙏`;
       if (window.lucide) lucide.createIcons();
     }
 
-      grid.innerHTML = filtered.map(p => `
-        <div onclick="bukaModalEditPasien('${p.idPasien}')" class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 flex flex-col justify-between gap-3 hover:border-[#00B4F0] hover:bg-sky-50/30 cursor-pointer transition group">
-          <div class="space-y-1.5">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <h3 class="text-sm font-extrabold text-[#0B2545] group-hover:text-[#00A3E0] transition">${p.namaPasien}</h3>
-                <p class="text-[11px] font-semibold text-[#00B4F0]">Klien/PJ: ${p.namaKlien || '-'}</p>
-              </div>
-              <div class="flex flex-col items-end gap-1 flex-shrink-0">
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">
-                  ${p.jenisKelamin || '-'} • ${p.umur ? p.umur + ' th' : '-'}
-                </span>
-                <span class="text-[10px] font-semibold text-slate-400 group-hover:text-[#00A3E0]">✎ Klik untuk edit</span>
-              </div>
-            </div>
-            <div class="text-xs text-slate-600 space-y-1 pt-1.5 border-t border-slate-200/70">
-              <p>📍 ${p.alamat || '-'}</p>
-              <p>✉️ ${p.email || '-'}</p>
-              <p>📱 ${p.noWa || '-'}</p>
-            </div>
-          </div>
-          <button type="button" onclick="event.stopPropagation(); jadwalkanDariPasien('${p.idPasien}')" class="w-full bg-[#0B2545] hover:bg-[#00B4F0] text-white text-xs font-bold py-2 rounded-xl transition">+ Jadwalkan Visit</button>
-        </div>
-      `).join('');
-    }
-
     function bukaModalPasien(fromJadwal = false) {
       dariJadwalTambahPasien = fromJadwal;
       editPasienId = null;
@@ -1962,38 +1936,6 @@ Terimakasih sebelumnya ${namaPj}🙏`;
       }).join('');
 
       if (window.lucide) lucide.createIcons();
-    }
-
-      if (list.length === 0) {
-        container.innerHTML = '<div class="text-center text-xs text-slate-400 py-6 border border-dashed border-slate-200 rounded-xl">Belum ada jadwal visit untuk pilihan ini.</div>';
-        return;
-      }
-
-      container.innerHTML = list.map(j => {
-        const jamRapi = formatJam(j.jam);
-        const waMsg = `Halo ${j.namaPerawat}, pengingat tugas *Home Visit CAPTEN CARE*:\n\n📅 Tanggal: ${j.tanggal}\n⏰ Jam: ${jamRapi}\n🧑‍🦽 Pasien: ${j.namaPasien}\n💉 Layanan: ${j.layanan}\n📍 Alamat: ${j.alamat || '-'}\n\nMohon konfirmasi kesiapan & berangkat tepat waktu. Terima kasih 🙏`;
-        let waTarget = (j.noWaPerawat || '').replace(/[^0-9]/g, '');
-        if (waTarget.startsWith('0')) waTarget = '62' + waTarget.slice(1);
-        const waLink = waTarget ? `https://wa.me/${waTarget}?text=${encodeURIComponent(waMsg)}` : `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
-        const isSelesai = j.status === 'Selesai';
-
-        return `
-          <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-extrabold text-[#0B2545]">${j.namaPasien}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isSelesai ? 'bg-emerald-100 text-emerald-700' : 'bg-sky-100 text-[#00B4F0]'}">${j.status}</span>
-              </div>
-              <p class="text-[11px] font-semibold text-slate-700">📅 ${j.tanggal} • ⏰ ${jamRapi} • 💉 ${j.layanan}</p>
-              <p class="text-[11px] text-slate-500">📍 ${j.alamat || '-'}</p>
-              <p class="text-[11px] text-slate-600">👩‍⚕️ Perawat: <strong>${j.namaPerawat}</strong> ${j.noWaPerawat ? '(' + j.noWaPerawat + ')' : ''}</p>
-            </div>
-            <div class="flex sm:flex-col gap-2 flex-shrink-0">
-              <a href="${waLink}" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg text-center transition">📲 Pengingat WA</a>
-              ${!isSelesai ? `<button type="button" onclick="tandaiJadwalSelesai('${j.idJadwal}')" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-[11px] font-bold px-3 py-1.5 rounded-lg transition">✓ Tandai Selesai</button>` : ''}
-            </div>
-          </div>`;
-      }).join('');
     }
 
     function tandaiJadwalSelesai(idJadwal) {
