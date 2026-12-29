@@ -139,7 +139,7 @@
       box-shadow: 0 0 0 3px rgba(0, 180, 240, 0.15);
     }
     @media print {
-      * {
+- {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
@@ -1910,7 +1910,7 @@ Terimakasih sebelumnya ${namaPj}🙏`;
         const mm = String(kalenderBulan + 1).padStart(2, '0');
         const dd = String(d).padStart(2, '0');
         const tglStr = `${kalenderTahun}-${mm}-${dd}`;
-        const jmlVisit = dataJadwalList.filter(j => j.tanggal === tglStr).length;
+        const jmlVisit = dataJadwalList.filter(j => j.tanggal === tglStr && j.status !== 'Selesai').length;
         const isSelected = filterTanggalDipilih === tglStr;
         const isToday = tglStr === todayStr;
 
@@ -1942,7 +1942,7 @@ Terimakasih sebelumnya ${namaPj}🙏`;
       const mm = String(kalenderBulan + 1).padStart(2, '0');
       const prefixBulanAktif = `${kalenderTahun}-${mm}`;
 
-      let list = [...dataJadwalList];
+      let list = dataJadwalList.filter(j => j.status !== 'Selesai');
       if (filterTanggalDipilih) {
         list = list.filter(j => String(j.tanggal || '').startsWith(filterTanggalDipilih));
         if (label) label.textContent = `Jadwal Tanggal: ${filterTanggalDipilih}`;
@@ -1953,7 +1953,7 @@ Terimakasih sebelumnya ${namaPj}🙏`;
       }
 
       if (list.length === 0) {
-        container.innerHTML = '<div class="text-center text-xs text-slate-400 py-6 border border-dashed border-slate-200 rounded-xl">Belum ada jadwal visit untuk pilihan ini.</div>';
+        container.innerHTML = '<div class="text-center text-xs text-slate-400 py-6 border border-dashed border-slate-200 rounded-xl">Tidak ada jadwal aktif untuk pilihan ini.</div>';
         return;
       }
 
@@ -1963,14 +1963,13 @@ Terimakasih sebelumnya ${namaPj}🙏`;
         let waTarget = (j.noWaPerawat || '').replace(/[^0-9]/g, '');
         if (waTarget.startsWith('0')) waTarget = '62' + waTarget.slice(1);
         const waLink = waTarget ? `https://wa.me/${waTarget}?text=${encodeURIComponent(waMsg)}` : `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
-        const isSelesai = j.status === 'Selesai';
 
         return `
           <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="space-y-1.5">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs font-extrabold text-[#0B2545]">${j.namaPasien}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isSelesai ? 'bg-emerald-100 text-emerald-700' : 'bg-sky-100 text-[#00B4F0]'}">${j.status}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-[#00B4F0]">${j.status}</span>
               </div>
               <p class="text-[11px] font-semibold text-slate-700 flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span class="inline-flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5 text-[#00A3E0]"></i>${j.tanggal}</span>
@@ -1984,7 +1983,7 @@ Terimakasih sebelumnya ${namaPj}🙏`;
               <a href="${waLink}" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg text-center transition inline-flex items-center justify-center gap-1.5">
                 <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Pengingat WA
               </a>
-              ${!isSelesai ? `<button type="button" onclick="tandaiJadwalSelesai('${j.idJadwal}')" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-[11px] font-bold px-3 py-1.5 rounded-lg transition inline-flex items-center justify-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5"></i> Tandai Selesai</button>` : ''}
+              <button type="button" onclick="tandaiJadwalSelesai('${j.idJadwal}')" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-[11px] font-bold px-3 py-1.5 rounded-lg transition inline-flex items-center justify-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5"></i> Tandai Selesai</button>
             </div>
           </div>`;
       }).join('');
